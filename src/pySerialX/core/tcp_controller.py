@@ -3,7 +3,6 @@ import socket
 import threading
 import time
 
-
 class TcpController:
 
     def __init__(self, host, port, on_error=None):

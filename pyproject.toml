@@ -1,9 +1,12 @@
 [project]
 name = "pySerialX"
-version = "1.1.1"
+version = "1.1.2"
 description = "SerialXProject"
 authors = [{ name = "PredestinatoNew" }]
 dependencies = []
+
+[project.optional-dependencies]
+serial = ["pyserial>=3.5"]
 
 [build-system]
 requires = ["setuptools>=61.0"]

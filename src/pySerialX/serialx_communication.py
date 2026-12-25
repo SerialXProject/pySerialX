@@ -6,6 +6,7 @@ class SerialXCommunication:
     """Management the comunication with Arduino with JIT Interpreter and type checking"""
 
     ERROR_PREFIX = "E|"
+    DEFAULT_TCP_IP = "127.0.0.1" # localhost
     DEFAULT_TCP_PORT = 9600
 
     def _read_all_lines(self, timeout=1) -> str:
@@ -28,9 +29,27 @@ class SerialXCommunication:
         """Initialize the SerialXCommunication with the specified serial port and baud rate."""
         try:
             if port == "Net/Tcp":
-                host = baud_rate
-                self.communication = pySerialX.core.tcp_controller.TcpController(host, self.DEFAULT_TCP_PORT)
-                print(f"Connected to {host}:{self.DEFAULT_TCP_PORT} (TCP)")
+                default_port = int(self.DEFAULT_TCP_PORT)
+                value = "" if baud_rate is None else str(baud_rate).strip()
+
+                if not value or value.lower() == "localhost" or value == "":
+                    host = self.DEFAULT_TCP_IP
+                    tcp_port = default_port
+                elif ":" in value:
+                    host, port_str = value.rsplit(":", 1)
+                    host = host.strip()
+                    tcp_port = int(port_str)
+                else:
+                    host = value.strip()
+                    tcp_port = default_port
+
+                if not host or host in ("0.0.0.0", "::"):
+                    raise ValueError(f"Host TCP non valido: {value!r}")
+                if not (1 <= tcp_port <= 65535):
+                    raise ValueError(f"Porta TCP fuori range: {tcp_port}")
+
+                self.communication = pySerialX.core.tcp_controller.TcpController(host, tcp_port)
+                print(f"Connected to {host}:{tcp_port} (TCP)")
                 print(self._read_all_lines())
             else:
                 self.communication = pySerialX.core.arduino_controller.ArduinoController(port, baud_rate)
