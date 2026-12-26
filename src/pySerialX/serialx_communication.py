@@ -113,22 +113,41 @@ class SerialXCommunication:
             "\nrun <name_script>"
         )
 
-        print("\nVariables available:")
-        if use_values:
-            print("Name       | Type  | Value     | CanSet ")
-            print("-----------|-------|-----------|--------")
-        else:
-            print("Name       | Type  | CanSet ")
-            print("-----------|-------|--------")
+        headers = ["Name", "Type"] + (["Value"] if use_values else []) + ["CanSet"]
 
+        # Prepara tutte le righe come stringhe
+        rows = []
+        unrecognized = []
         for v in result["variables"]:
             if v.get("unrecognized"):
-                print(f"Line not recognized: {v['raw']}")
+                unrecognized.append(v["raw"])
                 continue
-            if use_values:
-                print(f"{v['name']:10} | {v['type']:5} | {v['value']:9} | {v['can_set'] + (v['is_virtual'] if ' (isVirtual)'  else '')}")
+
+            if v.get("is_virtual"):
+                can_set = "False (isVirtual)"
             else:
-                print(f"{v['name']:10} | {v['type']:5} | {v['can_set'] + (v['is_virtual'] if ' (isVirtual)'  else '')}")
+                can_set = str(v["can_set"])
+
+            row = [str(v["name"]), str(v["type"])]
+            if use_values:
+                row.append(str(v["value"]))
+            row.append(can_set)
+            rows.append(row)
+
+        # Larghezza di ogni colonna: il testo più lungo, intestazione inclusa
+        widths = [max(map(len, column)) for column in zip(headers, *rows)]
+
+        def format_row(row):
+            return " | ".join(f"{cell:{width}}" for cell, width in zip(row, widths))
+
+        print("\nVariables available:")
+        print(format_row(headers))
+        print("-+-".join("-" * width for width in widths))
+        for row in rows:
+            print(format_row(row))
+
+        for raw in unrecognized:
+            print(f"Line not recognized: {raw}")
 
         print("\nFunzioni disponibili:")
         print("Name")

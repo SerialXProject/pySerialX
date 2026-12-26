@@ -1,89 +1,89 @@
-![SerialX Icon](banner.png)
+<div align="center">
+  <img src="banner.png" alt="PySerialX" width="100%">
 
-# PySerialX
+  # PySerialX
 
-Una libreria Python potente e intuitiva per controllare schede Arduino tramite comunicazione seriale.
+  [![PyPI version](https://img.shields.io/pypi/v/pySerialX)](https://pypi.org/project/pySerialX/)
+  ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+  ![Arduino](https://img.shields.io/badge/Arduino-Serial-00979D?logo=arduino&logoColor=white)
+  ![TCP](https://img.shields.io/badge/Network-TCP-00599C)
 
-## Cos'è PySerialX?
+  Libreria Python per comunicare con dispositivi compatibili con **SerialX Host** tramite porta seriale o rete TCP.
+</div>
 
-PySerialX è una libreria Python che fornisce un'interfaccia semplice e robusta per comunicare con schede Arduino via porta seriale. Permette di eseguire script nel linguaggio SerialX e di interagire con le variabili Arduino direttamente da Python.
+---
 
-## A cosa serve?
+**PySerialX è pubblicata su PyPI.** Puoi installarla con `pip` e consultare la [pagina del progetto su PyPI](https://pypi.org/project/pySerialX/).
 
-PySerialX è ideale per:
-
-- **Controllo Arduino da Python**: Leggi e scrivi variabili su schede Arduino direttamente da Python
-- **Esecuzione di script SerialX**: Interpreta e esegue script scritti nel linguaggio SerialX con compilazione JIT
-- **Integrazione completa**: Integra facilmente i tuoi progetti Arduino nei workflow Python
-- **Comunicazione affidabile**: Gestisce automaticamente la comunicazione seriale con threading e buffering
-- **Prototipazione rapida**: Sviluppa soluzioni Arduino + Python in modo veloce e efficiente
-
-## Caratteristiche principali
-
-✨ **Compilazione JIT** - Interpretazione e compilazione Just-In-Time degli script SerialX  
-📡 **Comunicazione asincrona** - Threading automatico per la lettura dei dati seriali  
-🔢 **Tipi supportati** - Gestione di int, float e string  
-🐍 **API Pythonica** - Interfaccia intuitiva e facile da usare  
-⚡ **Performance** - Ottimizzazione del codice per comunicazioni seriali veloci  
+> **Prerequisito:** sul dispositivo deve essere in esecuzione un firmware compatibile con SerialX Host. PySerialX invia comandi a quel software: non carica firmware sulla scheda. Vedi la [documentazione SerialX](https://serialxproject.github.io/serialx-docs).
 
 ## Installazione
 
+Installa PySerialX con il supporto alla comunicazione seriale:
+
 ```bash
-pip install pyserialx @ https://github.com/SerialXProject/pySerialX/releases/download/v1.1.0/pyserialx-1.1.0-py3-none-any.whl
+pip install "pySerialX[serial]"
 ```
 
-## Utilizzo rapido
+L'extra `[serial]` installa `pyserial`, necessario per collegarsi tramite porta seriale, puoi ometterlo se non userai la comunicazione seriale ma solo quella Net/Tcp.
+
+## Connessione seriale
 
 ```python
-from pySerialX import SerialX
+from pySerialX.serialx_python_integration import SerialX
 
-# Connetti ad Arduino
-device = SerialX(port='COM3', baud_rate=9600)
+device = SerialX(port="COM3", baud_rate=9600)
 
-# Leggi una variabile da Arduino
-value = device.get(int, 'temperatura')
+try:
+    temperature = device.get("int", "temperatura")
+    print(temperature)
 
-# Scrivi una variabile su Arduino
-device.set(int, 'setpoint', 25)
+    device.set("int", "setpoint", 25)
+    device.run("nome_script")
+finally:
+    device.close()
 ```
 
-## Supporto a Net/Tcp
+Su Linux o macOS, sostituisci `"COM3"` con il percorso della porta seriale, per esempio `"/dev/ttyACM0"`.
 
-A partire dalla versione **1.1.0**, `pySerialX` supporta la comunicazione via rete Net/Tcp. 
+I tipi da passare a `get` e `set` sono stringhe, ad esempio `"bool"`, `"int"`, `"float"` o `"string"`. I tipi effettivamente disponibili dipendono dal dispositivo e dalla sua configurazione SerialX Host.
 
-Per utilizzare la connessione TCP anziché una porta seriale, istanzia la classe `SerialX` specificando l'indirizzo IP del dispositivo nel parametro `baud_rate`:
+Per leggere una variabile virtuale, usa `isVirtual=True`:
 
 ```python
-from pySerialX import SerialX
-
-# Connessione via Net/Tcp
-device = SerialX(port='Net/Tcp', baud_rate="192.168.1.52")
+value = device.get("int", "nome_variabile", isVirtual=True)
 ```
 
-> Nota sulla porta di rete: Attualmente la porta TCP è fissa sul valore 9600 e non è modificabile. La possibilità di specificare una porta personalizzata verrà introdotta nei prossimi aggiornamenti.
+## Connessione TCP
 
-## Linguaggio SerialX
+Imposta `port` a `"Net/Tcp"` e passa host e porta TCP nel parametro `baud_rate`. Se la porta non viene specificata, viene usata la porta predefinita `9600`.
 
-**SerialX** è un linguaggio di programmazione specializzato progettato specificamente per la comunicazione efficiente con microcontrollori Arduino. È optimizzato per:
+```python
+from pySerialX.serialx_python_integration import SerialX
 
-- **Sintassi leggera**: Comandi semplici e diretti per il controllo dei dispositivi
-- **Basso overhead**: Minimizza l'utilizzo di memoria sui dispositivi embedded
-- **Comunicazione rapida**: Protocollo ottimizzato per la trasmissione seriale
-- **Compatibilità universale**: Funziona su tutte le schede Arduino e compatibili
+device = SerialX(port="Net/Tcp", baud_rate="192.168.1.52:9600")
 
-## SerialX_JIT: Interpretazione Just-In-Time ad alte performance
+try:
+    print(device.get("float", "temperatura"))
+finally:
+    device.close()
+```
 
-**SerialX_JIT** è il motore di interpretazione Just-In-Time che alimenta PySerialX. Offre:
+Puoi anche specificare solo l'host, ad esempio `baud_rate="192.168.1.52"`, per usare la porta predefinita.
 
-- **Comunicazione più veloce**: Ottimizza la trasmissione dei dati via seriale
-- **Interprete Arduino più leggero**: Riduce il carico computazionale sulla scheda Arduino
+## API disponibile
 
-## Documentazione completa
+La classe `SerialX` fornisce i metodi:
 
-Per una documentazione completa, esempi dettagliati e guide avanzate, visita:
+- `get(tipo, nome, isVirtual=False)` e `set(tipo, nome, valore)` per leggere e scrivere variabili.
+- `run(nome)` per chiedere al dispositivo di eseguire uno script.
+- `info()` e `help()` per richiedere informazioni sul dispositivo e le funzionalità disponibili.
+- `auth(accessKey)` e `isAuthActive()` per interagire con l'autenticazione configurata lato dispositivo.
+- `personalized_command(comando)` per inviare un comando SerialX personalizzato.
+- `close()` per chiudere la connessione.
 
-📖 **[https://SerialXProject.github.io/serialx-docs](https://SerialXProject.github.io/serialx-docs)**
+PySerialX traduce i comandi dell'API nel formato JIT usato dal protocollo SerialX e gestisce la lettura delle risposte tramite un thread in background. Per i dettagli sul protocollo e sul firmware, consulta la [documentazione SerialX](https://serialxproject.github.io/serialx-docs).
 
-## Versione
+## Licenza
 
-PySerialX v1.1.0 - Aggiunto supporto per comunicazione Net/Tcp
+Il progetto è distribuito con licenza [GPL-3.0-only](License).

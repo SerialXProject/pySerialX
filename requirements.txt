@@ -1,4 +1,6 @@
 pyserial
+
+# For building the package
 build
 
 # For Tests only
